@@ -25,9 +25,9 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
-const RELEASE_VERSION_URL: &str = "https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt";
-const ALPHA_BASE_URL: &str = "https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha";
-const RELEASE_DOWNLOAD_URL: &str = "https://github.com/MetaCubeX/mihomo/releases/download";
+const RELEASE_VERSION_URL: &str =
+    "https://github.com/zhengxiongzhao/mihomo-tsubasa/releases/latest/download/version.txt";
+const RELEASE_DOWNLOAD_URL: &str = "https://github.com/zhengxiongzhao/mihomo-tsubasa/releases/download";
 const VERSION_TIMEOUT_SECS: u64 = 20;
 const PACKAGE_STALL_SECS: u64 = 30;
 const MAX_PACKAGE_BYTES: usize = 64 * 1024 * 1024;
@@ -47,7 +47,6 @@ pub async fn upgrade_core(force: bool) -> Result<CoreUpgradeReport> {
     let _serialized = UPGRADE_LOCK.lock().await;
     let core = Config::verge().await.latest_arc().get_valid_clash_core();
     tracing::Span::current().record("core", tracing::field::display(&core));
-    let alpha = core.ends_with("-alpha");
     let target = dirs::clash_core_path(&core)?;
 
     // A core already broken by the in-place updater cannot report a version; upgrading is the repair.
@@ -56,7 +55,7 @@ pub async fn upgrade_core(force: bool) -> Result<CoreUpgradeReport> {
         std::string::String::new()
     });
 
-    let (proxy, latest) = resolve_latest_version(alpha).await?;
+    let (proxy, latest) = resolve_latest_version().await?;
     let span = tracing::Span::current();
     span.record("from", tracing::field::display(&installed));
     span.record("to", tracing::field::display(&latest));
@@ -66,7 +65,7 @@ pub async fn upgrade_core(force: bool) -> Result<CoreUpgradeReport> {
         return Ok(CoreUpgradeReport { upgraded: false });
     }
 
-    let package = download_package(proxy, alpha, &latest, &|_| {}).await?;
+    let package = download_package(proxy, &latest, &|_| {}).await?;
     let staged = stage_core(&target, &package, &latest)?;
 
     let rollback = target.with_file_name(format!(".{core}.rollback"));
@@ -178,67 +177,55 @@ pub fn cancel_core_download() {
     }
 }
 
-async fn install_core(core: &str, target: &Path, on_event: &(dyn Fn(DownloadEvent) + Sync)) -> Result<()> {
-    let alpha = core.ends_with("-alpha");
-    let (proxy, latest) = resolve_latest_version(alpha).await?;
-    let package = download_package(proxy, alpha, &latest, on_event).await?;
+async fn install_core(_core: &str, target: &Path, on_event: &(dyn Fn(DownloadEvent) + Sync)) -> Result<()> {
+    let (proxy, latest) = resolve_latest_version().await?;
+    let package = download_package(proxy, &latest, on_event).await?;
     if let Some(directory) = target.parent() {
         std::fs::create_dir_all(directory).with_context(|| format!("failed to create {}", directory.display()))?;
     }
     stage_core(target, &package, &latest)?.publish(target)
 }
 
-fn package_url(alpha: bool, version: &str) -> Result<std::string::String> {
-    let asset = asset_base_name(alpha)?;
+fn package_url(version: &str) -> Result<std::string::String> {
+    let asset = asset_base_name()?;
     let extension = if cfg!(windows) { "zip" } else { "gz" };
-    Ok(if alpha {
-        format!("{ALPHA_BASE_URL}/{asset}-{version}.{extension}")
-    } else {
-        format!("{RELEASE_DOWNLOAD_URL}/{version}/{asset}-{version}.{extension}")
-    })
+    Ok(format!(
+        "{RELEASE_DOWNLOAD_URL}/{version}/{asset}-{version}.{extension}"
+    ))
 }
 
 /// Mirrors the asset map in `scripts/build/prebuild.mjs` so an upgrade keeps the build variant
 /// the bundled sidecar was taken from.
-fn asset_base_name(alpha: bool) -> Result<&'static str> {
+fn asset_base_name() -> Result<&'static str> {
     let arch = std::env::consts::ARCH;
-    let unsupported = || anyhow!("no mihomo release asset for {}-{arch}", std::env::consts::OS);
+    let unsupported = || anyhow!("no mihomo-tsubasa release asset for {}-{arch}", std::env::consts::OS);
 
     let name = if cfg!(target_os = "windows") {
         match arch {
-            "x86_64" => "mihomo-windows-amd64-v2",
-            "x86" => "mihomo-windows-386",
-            "aarch64" => "mihomo-windows-arm64",
+            "x86_64" => "mihomo-tsubasa-windows-amd64",
+            "aarch64" => "mihomo-tsubasa-windows-arm64",
             _ => return Err(unsupported()),
         }
     } else if cfg!(target_os = "macos") {
         match arch {
-            "x86_64" if alpha => "mihomo-darwin-amd64-v1-go122",
-            "x86_64" => "mihomo-darwin-amd64-v2-go122",
-            "aarch64" => "mihomo-darwin-arm64-go122",
+            "x86_64" => "mihomo-tsubasa-darwin-amd64",
+            "aarch64" => "mihomo-tsubasa-darwin-arm64",
             _ => return Err(unsupported()),
         }
     } else {
         match arch {
-            "x86_64" => "mihomo-linux-amd64-v2",
-            "x86" => "mihomo-linux-386",
-            "aarch64" => "mihomo-linux-arm64",
-            "arm" => "mihomo-linux-armv7",
-            "riscv64" => "mihomo-linux-riscv64",
-            "loongarch64" => "mihomo-linux-loong64",
+            "x86_64" => "mihomo-tsubasa-linux-amd64-compatible",
+            "aarch64" => "mihomo-tsubasa-linux-arm64",
+            "arm" => "mihomo-tsubasa-linux-armv7",
             _ => return Err(unsupported()),
         }
     };
     Ok(name)
 }
 
-#[tracing::instrument(skip_all, level = "debug", fields(alpha))]
-async fn resolve_latest_version(alpha: bool) -> Result<(ProxyType, std::string::String)> {
-    let url = if alpha {
-        format!("{ALPHA_BASE_URL}/version.txt")
-    } else {
-        RELEASE_VERSION_URL.to_owned()
-    };
+#[tracing::instrument(skip_all, level = "debug")]
+async fn resolve_latest_version() -> Result<(ProxyType, std::string::String)> {
+    let url = RELEASE_VERSION_URL.to_owned();
     let mut last_error = None;
 
     for proxy in [ProxyType::Localhost, ProxyType::System, ProxyType::None] {
@@ -294,11 +281,10 @@ fn is_usable_version(version: &str) -> bool {
 
 async fn download_package(
     proxy: ProxyType,
-    alpha: bool,
     version: &str,
     on_event: &(dyn Fn(DownloadEvent) + Sync),
 ) -> Result<Vec<u8>> {
-    let url = package_url(alpha, version)?;
+    let url = package_url(version)?;
     logging!(info, Type::Core, "core upgrade: downloading {url}");
 
     let started = AtomicBool::new(false);
@@ -498,6 +484,7 @@ mod tests {
 
     #[test]
     fn only_plain_version_tokens_reach_the_package_url() {
+        assert!(is_usable_version("mihomo-tsubasa-v1.19.36.1"));
         assert!(is_usable_version("v1.19.30"));
         assert!(is_usable_version("alpha-c0e43eb"));
         for rejected in [
@@ -515,13 +502,14 @@ mod tests {
 
     #[test]
     fn package_urls_pin_the_resolved_version() {
-        let release = package_url(false, "v1.19.30").unwrap();
-        let alpha = package_url(true, "alpha-c0e43eb").unwrap();
-        assert!(release.contains("/releases/download/v1.19.30/"), "{release}");
+        let release = package_url("mihomo-tsubasa-v1.19.36.1").unwrap();
         assert!(
-            release.ends_with("-v1.19.30.gz") || release.ends_with("-v1.19.30.zip"),
+            release.contains("/zhengxiongzhao/mihomo-tsubasa/releases/download/mihomo-tsubasa-v1.19.36.1/"),
             "{release}"
         );
-        assert!(alpha.contains("/Prerelease-Alpha/"), "{alpha}");
+        assert!(
+            release.ends_with("-mihomo-tsubasa-v1.19.36.1.gz") || release.ends_with("-mihomo-tsubasa-v1.19.36.1.zip"),
+            "{release}"
+        );
     }
 }
