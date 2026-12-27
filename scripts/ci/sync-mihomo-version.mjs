@@ -15,15 +15,18 @@ async function main() {
   let version = values.version
   if (!version) {
     const response = await fetch(
-      'https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt',
+      'https://github.com/zhengxiongzhao/mihomo-tsubasa/releases/latest/download/version.txt',
       { signal: AbortSignal.timeout(30_000) },
     )
     if (!response.ok)
       throw new Error(`Failed to fetch Mihomo version: ${response.status}`)
     version = await response.text()
   }
-  version = version.trim().replace(/^v?/, 'v')
-  if (!/^v\d+\.\d+\.\d+$/.test(version))
+  const normalized = version.trim()
+  version = /^(?:mihomo-tsubasa-)?v/.test(normalized)
+    ? normalized
+    : `v${normalized}`
+  if (!/^(?:mihomo-tsubasa-)?v\d+\.\d+\.\d+(?:\.\d+)?$/.test(version))
     throw new Error(`Invalid stable Mihomo version: ${version}`)
 
   const content = readFileSync(values.file, 'utf8')
@@ -33,7 +36,7 @@ async function main() {
   const end = content.indexOf('\n## ', start)
   const section = content.slice(start, end === -1 ? undefined : end)
   const line =
-    /^(\s*-\s*(?:\*\*)?\s*Mihomo(?:\(Meta\))?\s*内核升级至\s*)v?\d+(?:\.\d+)+(?:[-+][^\s*]+)?((?:\*\*)?[\t ]*)$/m
+    /^(\s*-\s*(?:\*\*)?\s*Mihomo(?:\(Meta\))?\s*内核升级至\s*)(?:mihomo-tsubasa-)?v?\d+(?:\.\d+)+(?:[-+][^\s*]+)?((?:\*\*)?[\t ]*)$/m
   const nextSection = line.test(section)
     ? section.replace(line, `$1${version}$2`)
     : `\n\n- **Mihomo 内核升级至 ${version}**${section.replace(/^\n*/, '\n\n')}`

@@ -1,151 +1,95 @@
-<h1 align="center">
-  <img src="./src-tauri/icons/icon.png" alt="Clash" width="128" />
-  <br>
-  Continuation of <a href="https://github.com/zzzgydi/clash-verge">Clash Verge</a>
-  <br>
-</h1>
+# Tsubasa 定制内核｜Clash Verge Rev 定制版
 
-<h3 align="center">
-A Clash Meta GUI based on <a href="https://github.com/tauri-apps/tauri">Tauri</a>.
-</h3>
+本分支在 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) 的基础上，把内置和可升级的 mihomo 内核替换为 [mihomo-tsubasa](https://github.com/zhengxiongzhao/mihomo-tsubasa)，从而可以直接在桌面客户端中使用 `type: tsubasa` 出站。
 
-<p align="center">
-  Languages:
-  <a href="./docs/README_en.md">English</a> ·
-  <a href="./docs/README_es.md">Español</a> ·
-  <a href="./docs/README_fa.md">فارسی</a> ·
-  <a href="./docs/README_ja.md">日本語</a> ·
-  <a href="./docs/README_ko.md">한국어</a> ·
-  <a href="./docs/README_pt.md">Português</a> ·
-  <a href="./docs/README_ru.md">Русский</a> ·
-  <a href="./README.md">简体中文</a>
-</p>
+Tsubasa 协议的服务端要求、节点参数、分享链接写法等见 [mihomo-tsubasa 的 README](https://github.com/zhengxiongzhao/mihomo-tsubasa)。**这是客户端，不提供节点或服务端。**
 
-## Preview
+## 版本与兼容性
 
-| Dark                             | Light                             |
-| -------------------------------- | --------------------------------- |
-| ![预览](./docs/preview_dark.png) | ![预览](./docs/preview_light.png) |
+| 项目 | 版本 |
+| --- | --- |
+| Clash Verge Rev 上游基线 | `v2.6.0`，本仓库分支 `feat/tsubasa` |
+| 内置内核 | [mihomo-tsubasa](https://github.com/zhengxiongzhao/mihomo-tsubasa) 最新 `mihomo-tsubasa-v*` 发布 |
+| Tsubasa 协议库 | [v1.312.25](https://github.com/AFK-in-RL/tsubasa/tree/v1.312.25)，以 mihomo-tsubasa 的 [go.mod](https://github.com/zhengxiongzhao/mihomo-tsubasa/blob/feat/tsubasa/go.mod) 为准 |
+| 构建工具链 | Rust `1.101.0`、Node `26.15.1`、pnpm `12.31.0` |
 
-## Install
+上游 release 为 `v2.6.0`，本分支基于其后的 `dev` 提交，因此安装包内部版本可能显示 `2.6.1`。
 
-请到发布页面下载对应的安装包：[Release page](https://github.com/clash-verge-rev/clash-verge-rev/releases)<br>
-Go to the [Release page](https://github.com/clash-verge-rev/clash-verge-rev/releases) to download the corresponding installation package<br>
-Supports Windows (x64/x86), Linux (x64/arm64) and macOS 11+ (intel/apple).
-支持 Windows (x64/x86)、Linux (x64/arm64) 和 macOS 11+ (intel/apple)。
+## 与上游的差异
 
-#### 我应当怎样选择发行版
+| 项目 | 上游 | 本分支 |
+| --- | --- | --- |
+| 内核来源 | `MetaCubeX/mihomo` | `zhengxiongzhao/mihomo-tsubasa` |
+| 构建时下载内核 | 上游 release | fork 的 `version.txt` / `mihomo-tsubasa-v*` 产物 |
+| 应用内升级内核 | 上游稳定版 / `Prerelease-Alpha` | fork 的稳定版；Alpha 通道也指向同一发布 |
+| 应用内更新 | 上游 updater 源 | 指向本 fork；未发布签名 updater 产物，请到 Releases 手动更新 |
+| 自动发布 | 上游 Release Build | 每周五 13:00 检查上游 release，审批后合并到 `feat/tsubasa`，自动构建并发布 `tsubasa-v*` |
+| 其它功能 | — | 与上游一致 |
 
-| 版本        | 特征                                     | 链接                                                                                   |
-| :---------- | :--------------------------------------- | :------------------------------------------------------------------------------------- |
-| Stable      | 正式版，高可靠性，适合日常使用。         | [Release](https://github.com/clash-verge-rev/clash-verge-rev/releases)                 |
-| Alpha(废弃) | 测试发布流程。                           | [Alpha](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/alpha)         |
-| AutoBuild   | 滚动更新版，适合测试反馈，可能存在缺陷。 | [AutoBuild](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/autobuild) |
+## 下载与安装
 
-#### 安装说明和常见问题，请到 [文档页](https://clash-verge-rev.github.io/) 查看
+请到本仓库的发布页面下载对应安装包：[zhengxiongzhao/clash-verge-rev Releases](https://github.com/zhengxiongzhao/clash-verge-rev/releases)
 
-### TG 频道: [@clash_verge_rev](https://t.me/clash_verge_re)
+| 平台 | 架构 | 安装包 |
+| --- | --- | --- |
+| Windows | x64 / arm64 | NSIS `*-setup.exe` |
+| macOS | Intel (x64) / Apple Silicon (arm64) | `.dmg` |
+| Linux | x64 / arm64 / armhf | `.deb`、`.rpm` |
 
----
+这些安装包为未签名构建：
 
-## Promotion
+- macOS 首次打开需要移除隔离属性：`xattr -dr com.apple.quarantine "/Applications/Clash Verge.app"`
+- Windows 可能会出现 SmartScreen 提示，选择“仍要运行”即可
 
-### ✈️ [AI云边 -- 全新架构机场 ClaudeBorder](https://cruise.54678999.xyz/#/register?code=58q5UJZc)
+安装后在内置内核 `verge-mihomo`（界面里显示为 `Mihomo`）即已包含 Tsubasa 出站，无需再替换内核。请确认没有切换到手动下载的上游内核。
 
-🔥热销中使用本链接注册即送 **3 天免费试用**，每日 **1GB 流量**：👉 [点此注册](https://cruise.54678999.xyz/#/register?code=58q5UJZc)
+## 使用 Tsubasa 节点
 
-#### AI云边 -- 全新架构机场
+节点的字段、服务端要求和分享链接格式以 [mihomo-tsubasa README](https://github.com/zhengxiongzhao/mihomo-tsubasa) 为准。最简配置示例：
 
-- 💻 多次**技术迭代后**全新亮相。
-- 🗺 全**高速稳定**正价节点。
-- 🌏 **海外团队**，不跑路
-- 🚀 线路**冗余**设计，**自动化运维**对抗各类封锁
-- 👨‍🦲 团队架构师为**大厂**网络架构师
-- 💰 极致**稳定**，亲民价**价格**
-- 🌐 全面支持**流媒体及各AI访问**
-- 🙋 7*12小时真人客服。解决您的各类问题。
+```yaml
+proxies:
+  - name: TS-01
+    type: tsubasa
+    server: 203.0.113.10
+    port: 15300
+    password: 'replace-with-a-long-random-password'
+    udp: true
+```
 
-🌐 官网：👉 [https://www.claudeborder.com](https://cruise.54678999.xyz/#/register?code=58q5UJZc)
+客户端界面用法和通用功能（配置增强、TUN、WebDAV 等）见 [上游文档](https://clash-verge-rev.github.io/)。
 
-### 🤖 [GPTKefu —— 与 Crisp 深度整合的 AI 智能客服平台](https://gptkefu.com)
+## 开发与构建
 
-- 🧠 深度理解完整对话上下文 + 图片识别，自动给出专业、精准的回复，告别机械式客服。
-- ♾️ **不限回答数量**，无额度焦虑，区别于其他按条计费的 AI 客服产品。
-- 💬 售前咨询、售后服务、复杂问题解答，全场景轻松覆盖，真实用户案例已验证效果。
-- ⚡ 3 分钟极速接入，零门槛上手，即刻提升客服效率与客户满意度。
-- 🎁 高级套餐免费试用 14 天，先体验后付费：👉 [立即试用](https://gptkefu.com)
-- 📢 智能客服TG 频道：[@crisp_ai](https://t.me/crisp_ai)
-
-### ⚡️ [Anyuse —— 给 AI Agent 一站打通海内外搜索、社媒追踪与多模态 API](https://anyuse.app/?utm_source=clash-verge-rev)
-
-> 翻出去用 AI，网络只是第一步——更烦的是每个海外工具都要单独注册、过风控、绑外币卡、买包月订阅。用一个 Anyuse 账号，把这些外部能力一次接进你的 Agent。
-
-- 📡 **海内外社媒追踪与内容读取**：免养号、免折腾反爬，直接追踪 **X (Twitter)、YouTube、TikTok、Instagram** 及 **小红书、抖音、公众号** 的账号动态、帖子、评论与热点趋势。
-- 🌐 **实时联网搜索与网页抓取**：聚合 **Google、Exa、Tavily、Firecrawl、Jina** 等搜索与网页解析能力（能力目录持续更新），让 AI 随时拿到一手公开信息。
-- 🎨 **主流生图 / 生视频 / 多模态统一调用**：一个入口调用 **GPT Image、Flux、Seedream、Kling、Seedance** 等多模态模型，以及语音合成/转写、文档转换与 OCR，不用到处开会员。
-- 🔌 **原生支持 MCP / CLI / HTTP API**：一条配置直连 **Claude Code、Codex、Cursor、Claude.ai、Cherry Studio、OpenClaw** 等主流客户端，也支持 @anyuse/cli 与标准 API 接入脚本。
-- 💳 **支持支付宝 / 微信充值，按次付费不囤月费**：告别外币卡门槛和一堆闲置订阅，一个余额池用多少扣多少；调用前先报价，支持单次预算与 API Key 消费上限，不怕 Agent 刷爆额度。
-- 🎁 **新用户注册并验证邮箱即送 $1 免费体验额度**，先跑通再充值：👉 [立即体验 Anyuse](https://anyuse.app/?utm_source=clash-verge-rev)
-
----
-
-## Features
-
-- 基于性能强劲的 Rust 和 Tauri 2 框架
-- 内置[Clash.Meta(mihomo)](https://github.com/MetaCubeX/mihomo)内核，并支持切换 `Alpha` 版本内核。
-- 简洁美观的用户界面，支持自定义主题颜色、代理组/托盘图标以及 `CSS Injection`。
-- 配置文件管理和增强（Merge 和 Script），配置文件语法提示。
-- 系统代理和守卫、`TUN(虚拟网卡)` 模式。
-- 可视化节点和规则编辑
-- WebDav 配置备份和同步
-
-### FAQ
-
-Refer to [Doc FAQ Page](https://clash-verge-rev.github.io/faq/windows.html)
-
-### Donation
-
-[捐助Clash Verge Rev的开发](https://github.com/sponsors/clash-verge-rev)
-
-## Development
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for more details.
-
-To run the development server, execute the following commands after all prerequisites for **Tauri** are installed:
+安装好 Tauri 的前置依赖后，在本仓库根目录执行：
 
 ```shell
 pnpm i
-pnpm run prebuild
+pnpm run prebuild        # 会从 zhengxiongzhao/mihomo-tsubasa 下载对应平台内核
 pnpm dev
 ```
 
-`pnpm dev` runs the desktop app in debug mode against the single Service
-channel: an installed service is reused, and an uninstalled one keeps the app
-in Sidecar mode. Debug sessions keep their profiles and settings in the
-isolated `.dev` application data directory.
+`pnpm run prebuild` 默认获取最新内核；`pnpm dev` 在调试模式下运行，配置目录隔离在 `.dev`。
 
-## Contributions
+本地构建未签名安装包（关闭 updater 签名产物）：
 
-Issue and PR welcome!
+```shell
+pnpm build --config src-tauri/tauri.fork.conf.json
+```
 
-## Acknowledgement
+## 常见问题
 
-Clash Verge rev was based on or inspired by these projects and so on:
+| 现象 | 先检查什么 |
+| --- | --- |
+| 不认识 `type: tsubasa` | 确认使用的是本 fork 的安装包，且实际运行的 `verge-mihomo` 内核来自 mihomo-tsubasa。 |
+| 节点连接失败 / 握手超时 | 按 [mihomo-tsubasa README](https://github.com/zhengxiongzhao/mihomo-tsubasa) 检查服务端 `-streams`、端口、密码、防火墙和 `transport` 设置。 |
+| macOS 提示应用已损坏 | 执行 `xattr -dr com.apple.quarantine "/Applications/Clash Verge.app"`，安装包未签名。 |
+| 应用内检查更新没有新版本 | 本 fork 指向自己的更新源且未发布签名 updater 产物，请到 Releases 页面手动下载新包。 |
+| 内核升级来源不对 | 应用内“升级内核”会读取 mihomo-tsubasa 的 `version.txt` 并从其 release 下载；版本号形如 `mihomo-tsubasa-v1.19.36.1` 属正常。 |
+| 上游有新版本却没自动合并 | 每周五 13:00 触发同步，需在 Actions 的 `Sync Upstream Release` 运行中手动批准后才会合并和发布。 |
 
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Clash GUI based on tauri. Supports Windows, macOS and Linux.
-- [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Build smaller, faster, and more secure desktop applications with a web frontend.
-- [Dreamacro/clash](https://github.com/Dreamacro/clash): A rule-based tunnel in Go.
-- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): A rule-based tunnel in Go.
-- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): A Windows/macOS GUI based on Clash.
-- [vitejs/vite](https://github.com/vitejs/vite): Next generation frontend tooling. It's fast!
+## 来源与许可
 
-## Privacy
+本项目基于 [clash-verge-rev/clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev)，采用 [GPL-3.0](LICENSE)。内置内核基于 [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)（GPL-3.0）和 [Tsubasa](https://github.com/AFK-in-RL/tsubasa)（[PolyForm Noncommercial 1.0.0](https://github.com/AFK-in-RL/tsubasa/blob/v1.312.25/LICENSE)），仅限非商业用途。分发前请核实两者的许可兼容性和授权要求。
 
-Clash Verge Rev 不收集任何用户数据，配置与日志仅保存在本地。详见[隐私政策](./PRIVACY.md)。
-
-Clash Verge Rev does not collect any user data; configuration and logs stay on
-your own device. See the [Privacy Policy](./PRIVACY.md) for details.
-
-## License
-
-GPL-3.0 License. See [License here](./LICENSE) for details.
+本项目为非官方定制分支，与 Clash Verge Rev、MetaCubeX 及 Tsubasa 官方无关。上游 `mihomo` 声明非关联下游项目不得在其名称中使用 `mihomo`，请留意相关限制。

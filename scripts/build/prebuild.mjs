@@ -161,22 +161,18 @@ async function updateHashCache(targetPath) {
 
 // Mihomo release maps
 const META_VERSION_URL =
-  'https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt'
-const META_URL_PREFIX = `https://github.com/MetaCubeX/mihomo/releases/download`
+  'https://github.com/zhengxiongzhao/mihomo-tsubasa/releases/latest/download/version.txt'
+const META_URL_PREFIX = `https://github.com/zhengxiongzhao/mihomo-tsubasa/releases/download`
 let META_VERSION
 
 const META_MAP = {
-  'win32-x64': 'mihomo-windows-amd64-v2',
-  'win32-ia32': 'mihomo-windows-386',
-  'win32-arm64': 'mihomo-windows-arm64',
-  'darwin-x64': 'mihomo-darwin-amd64-v2-go122',
-  'darwin-arm64': 'mihomo-darwin-arm64-go122',
-  'linux-x64': 'mihomo-linux-amd64-v2',
-  'linux-ia32': 'mihomo-linux-386',
-  'linux-arm64': 'mihomo-linux-arm64',
-  'linux-arm': 'mihomo-linux-armv7',
-  'linux-riscv64': 'mihomo-linux-riscv64',
-  'linux-loong64': 'mihomo-linux-loong64',
+  'win32-x64': 'mihomo-tsubasa-windows-amd64',
+  'win32-arm64': 'mihomo-tsubasa-windows-arm64',
+  'darwin-x64': 'mihomo-tsubasa-darwin-amd64',
+  'darwin-arm64': 'mihomo-tsubasa-darwin-arm64',
+  'linux-x64': 'mihomo-tsubasa-linux-amd64-compatible',
+  'linux-arm64': 'mihomo-tsubasa-linux-arm64',
+  'linux-arm': 'mihomo-tsubasa-linux-armv7',
 }
 
 // Release discovery
